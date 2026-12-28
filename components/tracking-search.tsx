@@ -60,20 +60,24 @@ export function TrackingSearch() {
     }
     setFieldError(null);
     setSubmitStatus('submitting');
-    const { data, error } = await supabase
-      .from('shipments')
-      .select('tracking_number')
-      .eq('tracking_number', candidate)
-      .maybeSingle();
-    if (error) {
+    try {
+      const { data, error } = await supabase
+        .from('shipments')
+        .select('tracking_number')
+        .eq('tracking_number', candidate)
+        .maybeSingle();
+      if (error) {
+        setSubmitStatus('error');
+        return;
+      }
+      if (!data) {
+        setSubmitStatus('not-found');
+        return;
+      }
+      router.push(`/tracking/${candidate}`);
+    } catch {
       setSubmitStatus('error');
-      return;
     }
-    if (!data) {
-      setSubmitStatus('not-found');
-      return;
-    }
-    router.push(`/tracking/${candidate}`);
   };
 
   return (
@@ -110,7 +114,17 @@ export function TrackingSearch() {
       </div>
       {message ? (
         <p id={errorId} className="lt-form-error" role="alert">
-          {message}
+          {!fieldError && submitStatus === 'not-found' ? (
+            <>
+              No shipment was found for that tracking number. The number may be mistyped, or the shipment was removed. Try one of the{' '}
+              <a href="#try-shipment" className="lt-form-error-link">
+                live demo shipments below
+              </a>
+              .
+            </>
+          ) : (
+            message
+          )}
         </p>
       ) : null}
     </form>
