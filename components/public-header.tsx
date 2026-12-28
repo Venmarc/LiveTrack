@@ -8,17 +8,18 @@ import MobileNav from '@/components/mobile-nav';
 import type { NavItem } from '@/components/mobile-nav';
 
 const trackShipmentItem: NavItem = { label: 'Track shipment', href: '/#track-shipment' };
+const howItWorksItem: NavItem = { label: 'How it works', href: '/#how-it-works' };
 
 function PublicHeaderInner() {
   const { isSignedIn } = useAuth();
   const pathname = usePathname();
 
   const primaryItems: NavItem[] = isSignedIn
-    ? [trackShipmentItem, { label: 'Dashboard', href: '/onboard' }]
-    : [trackShipmentItem];
+    ? [trackShipmentItem, howItWorksItem, { label: 'Dashboard', href: '/onboard' }]
+    : [trackShipmentItem, howItWorksItem];
 
   return (
-    <header className="relative sticky top-0 z-[var(--layer-sticky)] border-b border-[var(--color-border)] bg-[var(--color-page)]">
+    <header className="relative sticky top-0 z-[var(--layer-sticky)] bg-[var(--color-page)]">
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-4 px-4 md:px-5 lg:px-6">
         <Link href="/" className="flex shrink-0 items-center rounded-[var(--radius-control)]">
           <Logo />

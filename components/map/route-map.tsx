@@ -133,10 +133,15 @@ export default function RouteMap({ source }: { source: DemoSource }) {
     };
 
     const emit = (phase: DemoStatus['phase'], distance: number) => {
+      const clampedDistance = Math.max(0, Math.min(route.totalDistanceMeters, distance));
+      const percent =
+        route.totalDistanceMeters > 0
+          ? (clampedDistance / route.totalDistanceMeters) * 100
+          : 100;
       statusCbRef.current?.({
         phase,
-        kmRemaining: Math.max(0, (route.totalDistanceMeters - distance) / 1000),
-        percent: Math.min(100, (distance / route.totalDistanceMeters) * 100),
+        kmRemaining: Math.max(0, (route.totalDistanceMeters - clampedDistance) / 1000),
+        percent: Math.max(0, Math.min(100, percent)),
       });
     };
 
@@ -170,7 +175,7 @@ export default function RouteMap({ source }: { source: DemoSource }) {
         return;
       }
       const cycle = loopMs + DELIVERED_PAUSE_MS;
-      const t = (now - start) % cycle;
+      const t = Math.max(0, now - start) % cycle;
       const phase: DemoStatus['phase'] = t < loopMs ? 'running' : 'delivered';
       const distance =
         phase === 'running'
